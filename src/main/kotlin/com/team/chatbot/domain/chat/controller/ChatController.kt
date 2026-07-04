@@ -1,5 +1,6 @@
 package com.team.chatbot.domain.chat.controller
 
+import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.chat.dto.ChatCreateRequest
 import com.team.chatbot.domain.chat.dto.ChatResponse
 import com.team.chatbot.domain.chat.dto.ThreadResponse
@@ -25,8 +26,8 @@ class ChatController(private val chatService: ChatService) {
         authentication: Authentication,
         @RequestBody request: ChatCreateRequest
     ): ChatResponse {
-        val userId = authentication.principal as UUID
-        return chatService.createChat(userId, request)
+        val auth = AuthContext.from(authentication)
+        return chatService.createChat(auth.userId, request)
     }
 
     @PostMapping("/stream", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
@@ -34,8 +35,8 @@ class ChatController(private val chatService: ChatService) {
         authentication: Authentication,
         @RequestBody request: ChatCreateRequest
     ): Flux<String> {
-        val userId = authentication.principal as UUID
-        return chatService.createChatStream(userId, request.copy(isStreaming = true))
+        val auth = AuthContext.from(authentication)
+        return chatService.createChatStream(auth.userId, request.copy(isStreaming = true))
     }
 
     @GetMapping
@@ -44,9 +45,8 @@ class ChatController(private val chatService: ChatService) {
         @PageableDefault(size = 20, sort = ["createdAt"], direction = Sort.Direction.DESC)
         pageable: Pageable
     ): Page<ThreadResponse> {
-        val userId = authentication.principal as UUID
-        val role = authentication.authorities.first().authority?.removePrefix("ROLE_") ?: "MEMBER"
-        return chatService.getChats(userId, role, pageable)
+        val auth = AuthContext.from(authentication)
+        return chatService.getChats(auth, pageable)
     }
 
     @DeleteMapping("/threads/{threadId}")
@@ -55,8 +55,7 @@ class ChatController(private val chatService: ChatService) {
         authentication: Authentication,
         @PathVariable threadId: UUID
     ) {
-        val userId = authentication.principal as UUID
-        val role = authentication.authorities.first().authority?.removePrefix("ROLE_") ?: "MEMBER"
-        chatService.deleteThread(userId, role, threadId)
+        val auth = AuthContext.from(authentication)
+        chatService.deleteThread(auth, threadId)
     }
 }

@@ -12,6 +12,9 @@ class Thread(
     @JoinColumn(name = "user_id", nullable = false)
     val user: User,
 
+    @OneToMany(mappedBy = "thread", cascade = [CascadeType.ALL], orphanRemoval = true)
+    val chats: MutableList<Chat> = mutableListOf(),
+
     @Column(nullable = false, updatable = false)
     val createdAt: OffsetDateTime = OffsetDateTime.now(),
 

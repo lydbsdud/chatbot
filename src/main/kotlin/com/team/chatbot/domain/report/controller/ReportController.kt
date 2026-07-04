@@ -1,10 +1,10 @@
 package com.team.chatbot.domain.report.controller
 
 import com.team.chatbot.common.exception.ForbiddenException
+import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.report.dto.ActivityResponse
 import com.team.chatbot.domain.report.service.ReportService
 import org.springframework.http.HttpHeaders
-import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
@@ -32,8 +32,8 @@ class ReportController(private val reportService: ReportService) {
     }
 
     private fun requireAdmin(authentication: Authentication) {
-        val role = authentication.authorities.first().authority?.removePrefix("ROLE_") ?: "MEMBER"
-        if (role != "ADMIN") {
+        val auth = AuthContext.from(authentication)
+        if (!auth.isAdmin) {
             throw ForbiddenException("관리자만 접근할 수 있습니다.")
         }
     }

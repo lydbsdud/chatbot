@@ -1,5 +1,8 @@
 package com.team.chatbot.domain.user
 
+import com.team.chatbot.domain.chat.repository.ChatRepository
+import com.team.chatbot.domain.chat.repository.ThreadRepository
+import com.team.chatbot.domain.feedback.repository.FeedbackRepository
 import com.team.chatbot.domain.user.repository.UserRepository
 import org.junit.jupiter.api.*
 import org.springframework.beans.factory.annotation.Autowired
@@ -18,15 +21,25 @@ class AuthApiTest {
 
     @Autowired lateinit var mockMvc: MockMvc
     @Autowired lateinit var userRepository: UserRepository
+    @Autowired lateinit var feedbackRepository: FeedbackRepository
+    @Autowired lateinit var chatRepository: ChatRepository
+    @Autowired lateinit var threadRepository: ThreadRepository
+
+    private fun cleanAll() {
+        feedbackRepository.deleteAll()
+        chatRepository.deleteAll()
+        threadRepository.deleteAll()
+        userRepository.deleteAll()
+    }
 
     @BeforeAll
     fun setup() {
-        userRepository.deleteAll()
+        cleanAll()
     }
 
     @AfterEach
     fun cleanup() {
-        userRepository.deleteAll()
+        cleanAll()
     }
 
     // --- 회원가입 ---

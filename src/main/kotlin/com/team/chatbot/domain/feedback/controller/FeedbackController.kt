@@ -1,5 +1,6 @@
 package com.team.chatbot.domain.feedback.controller
 
+import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.feedback.dto.FeedbackCreateRequest
 import com.team.chatbot.domain.feedback.dto.FeedbackResponse
 import com.team.chatbot.domain.feedback.dto.FeedbackStatusUpdateRequest
@@ -23,9 +24,8 @@ class FeedbackController(private val feedbackService: FeedbackService) {
         authentication: Authentication,
         @RequestBody request: FeedbackCreateRequest
     ): FeedbackResponse {
-        val userId = authentication.principal as UUID
-        val role = authentication.authorities.first().authority?.removePrefix("ROLE_") ?: "MEMBER"
-        return feedbackService.createFeedback(userId, role, request)
+        val auth = AuthContext.from(authentication)
+        return feedbackService.createFeedback(auth, request)
     }
 
     @GetMapping
@@ -35,9 +35,8 @@ class FeedbackController(private val feedbackService: FeedbackService) {
         @PageableDefault(size = 20, sort = ["createdAt"], direction = Sort.Direction.DESC)
         pageable: Pageable
     ): Page<FeedbackResponse> {
-        val userId = authentication.principal as UUID
-        val role = authentication.authorities.first().authority?.removePrefix("ROLE_") ?: "MEMBER"
-        return feedbackService.getFeedbacks(userId, role, isPositive, pageable)
+        val auth = AuthContext.from(authentication)
+        return feedbackService.getFeedbacks(auth, isPositive, pageable)
     }
 
     @PatchMapping("/{feedbackId}/status")
@@ -46,7 +45,7 @@ class FeedbackController(private val feedbackService: FeedbackService) {
         @PathVariable feedbackId: UUID,
         @RequestBody request: FeedbackStatusUpdateRequest
     ): FeedbackResponse {
-        val role = authentication.authorities.first().authority?.removePrefix("ROLE_") ?: "MEMBER"
-        return feedbackService.updateStatus(role, feedbackId, request.status)
+        val auth = AuthContext.from(authentication)
+        return feedbackService.updateStatus(auth, feedbackId, request.status)
     }
 }
