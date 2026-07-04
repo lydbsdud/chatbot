@@ -8,6 +8,7 @@ import com.team.chatbot.domain.chat.repository.ThreadRepository
 import com.team.chatbot.domain.user.entity.Role
 import com.team.chatbot.domain.user.entity.User
 import com.team.chatbot.domain.user.repository.UserRepository
+import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -34,11 +35,15 @@ class ReportApiTest {
     private lateinit var adminToken: String
     private lateinit var memberToken: String
 
-    @BeforeAll
-    fun setup() {
+    private fun cleanAll() {
         chatRepository.deleteAll()
         threadRepository.deleteAll()
         userRepository.deleteAll()
+    }
+
+    @BeforeAll
+    fun setup() {
+        cleanAll()
 
         val member = userRepository.save(User(email = "report-member@test.com", password = "encoded", name = "Member"))
         val admin = userRepository.save(User(email = "report-admin@test.com", password = "encoded", name = "Admin", role = Role.ADMIN))
@@ -49,6 +54,11 @@ class ReportApiTest {
 
         memberToken = jwtProvider.generateToken(member.id!!, member.email, member.role.name)
         adminToken = jwtProvider.generateToken(admin.id!!, admin.email, admin.role.name)
+    }
+
+    @AfterAll
+    fun cleanup() {
+        cleanAll()
     }
 
     // --- 사용자 활동 기록 ---

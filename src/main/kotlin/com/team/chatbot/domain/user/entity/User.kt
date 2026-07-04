@@ -30,6 +30,9 @@ class User(
     @Column(nullable = false, updatable = false)
     val createdAt: OffsetDateTime = OffsetDateTime.now(),
 
+    @Column
+    var lastLoginAt: OffsetDateTime? = null,
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null

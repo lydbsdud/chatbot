@@ -9,4 +9,5 @@ interface UserRepository : JpaRepository<User, UUID> {
     fun findByEmail(email: String): User?
     fun existsByEmail(email: String): Boolean
     fun countByCreatedAtAfter(since: OffsetDateTime): Long
+    fun countByLastLoginAtAfter(since: OffsetDateTime): Long
 }

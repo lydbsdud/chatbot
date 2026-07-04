@@ -6,6 +6,7 @@ import com.team.chatbot.ai.AiResponse
 import com.team.chatbot.ai.TokenUsage
 import com.team.chatbot.common.exception.ApiException
 import com.team.chatbot.common.exception.ErrorCode
+import tools.jackson.databind.ObjectMapper
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Profile
 import org.springframework.http.MediaType
@@ -18,7 +19,8 @@ import reactor.core.publisher.Flux
 @Profile("openai")
 @EnableConfigurationProperties(OpenAiProperties::class)
 class OpenAiChatClient(
-    private val properties: OpenAiProperties
+    private val properties: OpenAiProperties,
+    private val objectMapper: ObjectMapper
 ) : AiChatClient {
 
     private val restClient = RestClient.builder()
@@ -68,11 +70,10 @@ class OpenAiChatClient(
                 try {
                     val cleaned = line.removePrefix("data: ").trim()
                     if (cleaned.isEmpty() || cleaned == "[DONE]") return@mapNotNull null
-                    val contentMatch = Regex(""""content"\s*:\s*"((?:[^"\\]|\\.)*)"""").find(cleaned)
-                    contentMatch?.groupValues?.get(1)
-                        ?.replace("\\n", "\n")
-                        ?.replace("\\\"", "\"")
-                        ?.replace("\\\\", "\\")
+                    val node = objectMapper.readTree(cleaned)
+                    val content = node.path("choices").path(0)
+                        .path("delta").path("content").asText(null)
+                    content?.takeIf { it.isNotEmpty() }
                 } catch (e: Exception) {
                     null
                 }

@@ -24,7 +24,7 @@ class ThreadService(
 
     @Transactional
     fun resolveThread(userId: UUID, user: User): Thread {
-        val latestChat = chatRepository.findLatestByUserId(userId)
+        val latestChat = chatRepository.findFirstByThreadUserIdOrderByCreatedAtDesc(userId)
 
         if (latestChat == null || latestChat.isOlderThan(THREAD_TIMEOUT_MINUTES)) {
             return threadRepository.save(Thread(user = user))

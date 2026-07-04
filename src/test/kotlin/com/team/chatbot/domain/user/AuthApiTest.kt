@@ -103,13 +103,13 @@ class AuthApiTest {
         mockMvc.perform(
             post("/api/auth/signup")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"email":"wrong@example.com","password":"correct","name":"유저"}""")
+                .content("""{"email":"wrong@example.com","password":"correct1","name":"유저"}""")
         )
 
         mockMvc.perform(
             post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"email":"wrong@example.com","password":"incorrect"}""")
+                .content("""{"email":"wrong@example.com","password":"wrongpass"}""")
         ).andExpect(status().isUnauthorized)
     }
 

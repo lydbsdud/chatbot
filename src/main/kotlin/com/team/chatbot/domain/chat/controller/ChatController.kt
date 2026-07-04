@@ -5,6 +5,7 @@ import com.team.chatbot.domain.chat.dto.ChatCreateRequest
 import com.team.chatbot.domain.chat.dto.ChatResponse
 import com.team.chatbot.domain.chat.dto.ThreadResponse
 import com.team.chatbot.domain.chat.service.ChatService
+import jakarta.validation.Valid
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
@@ -31,7 +32,7 @@ class ChatController(private val chatService: ChatService) {
     @ResponseStatus(HttpStatus.CREATED)
     fun createChat(
         authentication: Authentication,
-        @RequestBody request: ChatCreateRequest
+        @Valid @RequestBody request: ChatCreateRequest
     ): ChatResponse {
         val auth = AuthContext.from(authentication)
         val chat = chatService.createChat(auth.userId, request)
@@ -41,7 +42,7 @@ class ChatController(private val chatService: ChatService) {
     @PostMapping("/stream", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     fun createChatStream(
         authentication: Authentication,
-        @RequestBody request: ChatCreateRequest
+        @Valid @RequestBody request: ChatCreateRequest
     ): Flux<String> {
         val auth = AuthContext.from(authentication)
         return chatService.createChatStream(auth.userId, request.copy(isStreaming = true))

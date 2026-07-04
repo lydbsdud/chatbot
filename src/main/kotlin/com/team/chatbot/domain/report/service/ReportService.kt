@@ -18,7 +18,7 @@ class ReportService(
         val since = OffsetDateTime.now().minusDays(1)
         return ActivityResponse(
             signupCount = userRepository.countByCreatedAtAfter(since),
-            loginCount = 0, // 로그인 이벤트 로깅은 별도 구현 필요
+            loginCount = userRepository.countByLastLoginAtAfter(since),
             chatCount = chatRepository.countByCreatedAtAfter(since)
         )
     }
@@ -41,9 +41,14 @@ class ReportService(
     }
 
     private fun escapeCsv(value: String): String {
-        if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
-            return "\"${value.replace("\"", "\"\"")}\""
+        val sanitized = if (value.firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) {
+            "'$value"
+        } else {
+            value
         }
-        return value
+        if (sanitized.contains(",") || sanitized.contains("\"") || sanitized.contains("\n")) {
+            return "\"${sanitized.replace("\"", "\"\"")}\""
+        }
+        return sanitized
     }
 }

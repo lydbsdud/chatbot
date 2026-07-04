@@ -16,7 +16,9 @@ import com.team.chatbot.domain.user.repository.UserRepository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import reactor.core.publisher.Flux
 import java.util.UUID
 
@@ -27,8 +29,11 @@ class ChatService(
     private val threadRepository: ThreadRepository,
     private val userRepository: UserRepository,
     private val threadService: ThreadService,
-    private val aiChatClient: AiChatClient
+    private val aiChatClient: AiChatClient,
+    transactionManager: PlatformTransactionManager
 ) : ChatReader {
+
+    private val transactionTemplate = TransactionTemplate(transactionManager)
 
     @Transactional
     fun createChat(userId: UUID, request: ChatCreateRequest): Chat {
@@ -71,15 +76,16 @@ class ChatService(
             model = request.model
         ).doOnNext { chunks.add(it) }
             .doOnComplete {
-                val fullAnswer = chunks.joinToString("")
-                chatRepository.save(
-                    Chat(
-                        thread = thread,
-                        question = request.question,
-                        answer = fullAnswer,
-                        model = request.model
+                transactionTemplate.executeWithoutResult {
+                    chatRepository.save(
+                        Chat(
+                            thread = thread,
+                            question = request.question,
+                            answer = chunks.joinToString(""),
+                            model = request.model
+                        )
                     )
-                )
+                }
             }
     }
 

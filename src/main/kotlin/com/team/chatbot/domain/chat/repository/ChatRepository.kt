@@ -19,10 +19,7 @@ interface ChatRepository : JpaRepository<Chat, UUID> {
 
     override fun findAll(pageable: Pageable): Page<Chat>
 
-    @Query(
-        "SELECT c FROM Chat c WHERE c.thread.user.id = :userId ORDER BY c.createdAt DESC LIMIT 1"
-    )
-    fun findLatestByUserId(userId: UUID): Chat?
+    fun findFirstByThreadUserIdOrderByCreatedAtDesc(userId: UUID): Chat?
 
     @Query("SELECT COUNT(c) FROM Chat c WHERE c.createdAt > :since")
     fun countByCreatedAtAfter(since: OffsetDateTime): Long

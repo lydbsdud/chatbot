@@ -2,10 +2,12 @@ package com.team.chatbot.domain.chat.dto
 
 import com.team.chatbot.domain.chat.entity.Chat
 import com.team.chatbot.domain.chat.entity.Thread
+import jakarta.validation.constraints.NotBlank
 import java.time.OffsetDateTime
 import java.util.UUID
 
 data class ChatCreateRequest(
+    @field:NotBlank(message = "질문은 비어있을 수 없습니다.")
     val question: String,
     val isStreaming: Boolean = false,
     val model: String? = null

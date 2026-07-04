@@ -12,7 +12,7 @@ data class AuthContext(
     companion object {
         fun from(authentication: Authentication): AuthContext {
             val userId = authentication.principal as UUID
-            val role = authentication.authorities.first().authority
+            val role = authentication.authorities.firstOrNull()?.authority
                 ?.removePrefix("ROLE_") ?: "MEMBER"
             return AuthContext(userId, role)
         }
