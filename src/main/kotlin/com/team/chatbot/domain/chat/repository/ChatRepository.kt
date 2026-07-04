@@ -26,4 +26,7 @@ interface ChatRepository : JpaRepository<Chat, UUID> {
 
     @Query("SELECT COUNT(c) FROM Chat c WHERE c.createdAt > :since")
     fun countByCreatedAtAfter(since: OffsetDateTime): Long
+
+    @Query("SELECT c FROM Chat c JOIN FETCH c.thread t JOIN FETCH t.user WHERE c.createdAt > :since ORDER BY c.createdAt ASC")
+    fun findAllByCreatedAtAfter(since: OffsetDateTime): List<Chat>
 }
