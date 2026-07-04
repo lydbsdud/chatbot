@@ -1,6 +1,7 @@
 package com.team.chatbot.domain.feedback.service
 
-import com.team.chatbot.common.exception.*
+import com.team.chatbot.common.exception.ApiException
+import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.chat.repository.ChatRepository
 import com.team.chatbot.domain.feedback.dto.FeedbackCreateRequest
@@ -26,18 +27,18 @@ class FeedbackService(
     @Transactional
     fun createFeedback(auth: AuthContext, request: FeedbackCreateRequest): FeedbackResponse {
         val chat = chatRepository.findById(request.chatId)
-            .orElseThrow { NotFoundException("대화를 찾을 수 없습니다.") }
+            .orElseThrow { ApiException(ErrorCode.CHAT_NOT_FOUND) }
 
         if (!auth.isAdmin && chat.thread.user.id != auth.userId) {
-            throw ForbiddenException("자신의 대화에만 피드백을 생성할 수 있습니다.")
+            throw ApiException(ErrorCode.FEEDBACK_OWN_CHAT_ONLY)
         }
 
         if (feedbackRepository.existsByUserIdAndChatId(auth.userId, request.chatId)) {
-            throw ConflictException("이미 해당 대화에 피드백을 생성했습니다.")
+            throw ApiException(ErrorCode.FEEDBACK_ALREADY_EXISTS)
         }
 
         val user = userRepository.findById(auth.userId)
-            .orElseThrow { NotFoundException("사용자를 찾을 수 없습니다.") }
+            .orElseThrow { ApiException(ErrorCode.USER_NOT_FOUND) }
 
         val feedback = feedbackRepository.save(
             Feedback(
@@ -47,7 +48,7 @@ class FeedbackService(
             )
         )
 
-        return feedback.toResponse()
+        return FeedbackResponse.from(feedback)
     }
 
     fun getFeedbacks(
@@ -62,34 +63,25 @@ class FeedbackService(
             else -> feedbackRepository.findByUserId(auth.userId, pageable)
         }
 
-        return page.map { it.toResponse() }
+        return page.map { FeedbackResponse.from(it) }
     }
 
     @Transactional
     fun updateStatus(auth: AuthContext, feedbackId: UUID, status: String): FeedbackResponse {
         if (!auth.isAdmin) {
-            throw ForbiddenException("관리자만 피드백 상태를 변경할 수 있습니다.")
+            throw ApiException(ErrorCode.FEEDBACK_UPDATE_ADMIN_ONLY)
         }
 
         val feedbackStatus = try {
             FeedbackStatus.valueOf(status)
         } catch (e: IllegalArgumentException) {
-            throw BadRequestException("유효하지 않은 상태입니다: $status")
+            throw ApiException(ErrorCode.INVALID_FEEDBACK_STATUS)
         }
 
         val feedback = feedbackRepository.findById(feedbackId)
-            .orElseThrow { NotFoundException("피드백을 찾을 수 없습니다.") }
+            .orElseThrow { ApiException(ErrorCode.FEEDBACK_NOT_FOUND) }
 
         feedback.status = feedbackStatus
-        return feedbackRepository.save(feedback).toResponse()
+        return FeedbackResponse.from(feedbackRepository.save(feedback))
     }
-
-    private fun Feedback.toResponse() = FeedbackResponse(
-        id = id!!,
-        userId = user.id!!,
-        chatId = chat.id!!,
-        isPositive = isPositive,
-        status = status.name,
-        createdAt = createdAt
-    )
 }

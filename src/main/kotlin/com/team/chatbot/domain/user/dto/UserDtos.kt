@@ -1,5 +1,6 @@
 package com.team.chatbot.domain.user.dto
 
+import com.team.chatbot.domain.user.entity.User
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import java.time.OffsetDateTime
@@ -32,4 +33,14 @@ data class UserResponse(
     val name: String,
     val role: String,
     val createdAt: OffsetDateTime
-)
+) {
+    companion object {
+        fun from(user: User) = UserResponse(
+            id = user.id!!,
+            email = user.email,
+            name = user.name,
+            role = user.role.name,
+            createdAt = user.createdAt
+        )
+    }
+}

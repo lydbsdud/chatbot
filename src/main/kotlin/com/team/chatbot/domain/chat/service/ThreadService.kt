@@ -1,7 +1,7 @@
 package com.team.chatbot.domain.chat.service
 
-import com.team.chatbot.common.exception.ForbiddenException
-import com.team.chatbot.common.exception.NotFoundException
+import com.team.chatbot.common.exception.ApiException
+import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.chat.entity.Thread
 import com.team.chatbot.domain.chat.repository.ChatRepository
@@ -40,10 +40,10 @@ class ThreadService(
     @Transactional
     fun deleteThread(auth: AuthContext, threadId: UUID) {
         val thread = threadRepository.findById(threadId)
-            .orElseThrow { NotFoundException("스레드를 찾을 수 없습니다.") }
+            .orElseThrow { ApiException(ErrorCode.THREAD_NOT_FOUND) }
 
         if (!auth.isAdmin && thread.user.id != auth.userId) {
-            throw ForbiddenException("자신의 스레드만 삭제할 수 있습니다.")
+            throw ApiException(ErrorCode.THREAD_DELETE_FORBIDDEN)
         }
 
         threadRepository.delete(thread)

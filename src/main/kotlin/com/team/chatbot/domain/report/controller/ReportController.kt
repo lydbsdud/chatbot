@@ -1,6 +1,7 @@
 package com.team.chatbot.domain.report.controller
 
-import com.team.chatbot.common.exception.ForbiddenException
+import com.team.chatbot.common.exception.ApiException
+import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.report.dto.ActivityResponse
 import com.team.chatbot.domain.report.service.ReportService
@@ -34,7 +35,7 @@ class ReportController(private val reportService: ReportService) {
     private fun requireAdmin(authentication: Authentication) {
         val auth = AuthContext.from(authentication)
         if (!auth.isAdmin) {
-            throw ForbiddenException("관리자만 접근할 수 있습니다.")
+            throw ApiException(ErrorCode.ADMIN_ONLY)
         }
     }
 }

@@ -1,8 +1,7 @@
 package com.team.chatbot.domain.user.service
 
-import com.team.chatbot.common.exception.BadRequestException
-import com.team.chatbot.common.exception.ConflictException
-import com.team.chatbot.common.exception.UnauthorizedException
+import com.team.chatbot.common.exception.ApiException
+import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.JwtProvider
 import com.team.chatbot.domain.user.dto.*
 import com.team.chatbot.domain.user.entity.User
@@ -22,7 +21,7 @@ class UserService(
     @Transactional
     fun signup(request: SignupRequest): UserResponse {
         if (userRepository.existsByEmail(request.email)) {
-            throw ConflictException("이미 존재하는 이메일입니다.")
+            throw ApiException(ErrorCode.DUPLICATE_EMAIL)
         }
 
         val user = userRepository.save(
@@ -33,26 +32,18 @@ class UserService(
             )
         )
 
-        return user.toResponse()
+        return UserResponse.from(user)
     }
 
     fun login(request: LoginRequest): LoginResponse {
         val user = userRepository.findByEmail(request.email)
-            ?: throw UnauthorizedException("이메일 또는 비밀번호가 올바르지 않습니다.")
+            ?: throw ApiException(ErrorCode.INVALID_CREDENTIALS)
 
         if (!passwordEncoder.matches(request.password, user.password)) {
-            throw UnauthorizedException("이메일 또는 비밀번호가 올바르지 않습니다.")
+            throw ApiException(ErrorCode.INVALID_CREDENTIALS)
         }
 
         val token = jwtProvider.generateToken(user.id!!, user.email, user.role.name)
-        return LoginResponse(token = token, user = user.toResponse())
+        return LoginResponse(token = token, user = UserResponse.from(user))
     }
-
-    private fun User.toResponse() = UserResponse(
-        id = id!!,
-        email = email,
-        name = name,
-        role = role.name,
-        createdAt = createdAt
-    )
 }

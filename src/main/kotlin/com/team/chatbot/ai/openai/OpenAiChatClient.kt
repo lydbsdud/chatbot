@@ -37,7 +37,7 @@ class OpenAiChatClient(
             .body(body)
             .retrieve()
             .body(OpenAiChatResponse::class.java)
-            ?: throw RuntimeException("Empty response from OpenAI")
+            ?: throw com.team.chatbot.common.exception.ApiException(com.team.chatbot.common.exception.ErrorCode.AI_EMPTY_RESPONSE)
 
         return AiResponse(
             content = response.choices.first().message.content,

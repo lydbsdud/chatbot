@@ -1,7 +1,8 @@
 package com.team.chatbot.domain.chat.service
 
 import com.team.chatbot.ai.*
-import com.team.chatbot.common.exception.NotFoundException
+import com.team.chatbot.common.exception.ApiException
+import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.chat.dto.ChatCreateRequest
 import com.team.chatbot.domain.chat.dto.ChatResponse
@@ -30,7 +31,7 @@ class ChatService(
     @Transactional
     fun createChat(userId: UUID, request: ChatCreateRequest): ChatResponse {
         val user = userRepository.findById(userId)
-            .orElseThrow { NotFoundException("사용자를 찾을 수 없습니다.") }
+            .orElseThrow { ApiException(ErrorCode.USER_NOT_FOUND) }
 
         val thread = threadService.resolveThread(userId, user)
         val previousChats = chatRepository.findByThreadIdOrderByCreatedAtAsc(thread.id!!)
@@ -51,12 +52,12 @@ class ChatService(
             )
         )
 
-        return chat.toResponse()
+        return ChatResponse.from(chat)
     }
 
     fun createChatStream(userId: UUID, request: ChatCreateRequest): Flux<String> {
         val user = userRepository.findById(userId)
-            .orElseThrow { NotFoundException("사용자를 찾을 수 없습니다.") }
+            .orElseThrow { ApiException(ErrorCode.USER_NOT_FOUND) }
 
         val thread = threadService.resolveThread(userId, user)
         val previousChats = chatRepository.findByThreadIdOrderByCreatedAtAsc(thread.id!!)
@@ -92,11 +93,7 @@ class ChatService(
         return threads.map { thread ->
             val tid = thread.id!!
             val chats = chatRepository.findByThreadIdOrderByCreatedAtAsc(tid)
-            ThreadResponse(
-                threadId = tid,
-                createdAt = thread.createdAt,
-                chats = chats.map { it.toResponse() }
-            )
+            ThreadResponse.from(thread, chats)
         }
     }
 
@@ -118,13 +115,4 @@ class ChatService(
         messages.add(AiMessage(AiRole.USER, newQuestion))
         return messages
     }
-
-    private fun Chat.toResponse() = ChatResponse(
-        id = id!!,
-        threadId = thread.id!!,
-        question = question,
-        answer = answer,
-        model = model,
-        createdAt = createdAt
-    )
 }
