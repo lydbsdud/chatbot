@@ -1,0 +1,29 @@
+package com.team.chatbot.domain.chat.entity
+
+import jakarta.persistence.*
+import java.time.OffsetDateTime
+import java.util.UUID
+
+@Entity
+@Table(name = "chats")
+class Chat(
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "thread_id", nullable = false)
+    val thread: Thread,
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    val question: String,
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    val answer: String,
+
+    @Column
+    val model: String? = null,
+
+    @Column(nullable = false, updatable = false)
+    val createdAt: OffsetDateTime = OffsetDateTime.now(),
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    val id: UUID? = null
+)
