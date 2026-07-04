@@ -12,3 +12,17 @@ interface AiProvider {
 
     fun generateStream(request: AiRequest): Flux<String>
 }
+
+interface AiChatClient {
+
+    fun chat(
+        messages: List<AiMessage>,
+        model: String? = null,
+        isStreaming: Boolean = false
+    ): AiResponse
+
+    fun chatStream(
+        messages: List<AiMessage>,
+        model: String? = null
+    ): Flux<String>
+}

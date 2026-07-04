@@ -26,7 +26,7 @@ class ChatService(
     private val chatRepository: ChatRepository,
     private val threadRepository: ThreadRepository,
     private val userRepository: UserRepository,
-    private val aiProviderResolver: AiProviderResolver
+    private val aiChatClient: AiChatClient
 ) {
 
     companion object {
@@ -42,9 +42,10 @@ class ChatService(
         val previousChats = chatRepository.findByThreadIdOrderByCreatedAtAsc(thread.id!!)
 
         val messages = buildMessages(previousChats, request.question)
-        val provider = aiProviderResolver.resolve(request.model)
-        val aiResponse = provider.generate(
-            AiRequest(messages = messages, model = request.model)
+        val aiResponse = aiChatClient.chat(
+            messages = messages,
+            model = request.model,
+            isStreaming = request.isStreaming
         )
 
         val chat = chatRepository.save(
@@ -67,12 +68,12 @@ class ChatService(
         val previousChats = chatRepository.findByThreadIdOrderByCreatedAtAsc(thread.id!!)
 
         val messages = buildMessages(previousChats, request.question)
-        val provider = aiProviderResolver.resolve(request.model)
 
         val chunks = mutableListOf<String>()
 
-        return provider.generateStream(
-            AiRequest(messages = messages, model = request.model, isStreaming = true)
+        return aiChatClient.chatStream(
+            messages = messages,
+            model = request.model
         ).doOnNext { chunks.add(it) }
             .doOnComplete {
                 val fullAnswer = chunks.joinToString("")

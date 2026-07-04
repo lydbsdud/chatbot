@@ -2,6 +2,7 @@ package com.team.chatbot.ai.openai
 
 import com.team.chatbot.ai.*
 import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.context.annotation.Profile
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
@@ -9,12 +10,11 @@ import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Flux
 
 @Component
+@Profile("openai")
 @EnableConfigurationProperties(OpenAiProperties::class)
-class OpenAiProvider(
+class OpenAiChatClient(
     private val properties: OpenAiProperties
-) : AiProvider {
-
-    override val name: String = "openai"
+) : AiChatClient {
 
     private val restClient = RestClient.builder()
         .baseUrl(properties.baseUrl)
@@ -28,12 +28,9 @@ class OpenAiProvider(
         .defaultHeader("Content-Type", "application/json")
         .build()
 
-    override fun supportedModels(): List<String> =
-        listOf("gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo")
-
-    override fun generate(request: AiRequest): AiResponse {
-        val model = request.model ?: properties.defaultModel
-        val body = buildRequestBody(request.messages, model, stream = false)
+    override fun chat(messages: List<AiMessage>, model: String?, isStreaming: Boolean): AiResponse {
+        val resolvedModel = model ?: properties.defaultModel
+        val body = buildRequestBody(messages, resolvedModel, stream = false)
 
         val response = restClient.post()
             .uri("/chat/completions")
@@ -51,9 +48,9 @@ class OpenAiProvider(
         )
     }
 
-    override fun generateStream(request: AiRequest): Flux<String> {
-        val model = request.model ?: properties.defaultModel
-        val body = buildRequestBody(request.messages, model, stream = true)
+    override fun chatStream(messages: List<AiMessage>, model: String?): Flux<String> {
+        val resolvedModel = model ?: properties.defaultModel
+        val body = buildRequestBody(messages, resolvedModel, stream = true)
 
         return webClient.post()
             .uri("/chat/completions")
@@ -66,7 +63,6 @@ class OpenAiProvider(
                 try {
                     val cleaned = line.removePrefix("data: ").trim()
                     if (cleaned.isEmpty() || cleaned == "[DONE]") return@mapNotNull null
-                    // 간단한 JSON 파싱 — delta.content 추출
                     val contentMatch = Regex(""""content"\s*:\s*"((?:[^"\\]|\\.)*)"""").find(cleaned)
                     contentMatch?.groupValues?.get(1)
                         ?.replace("\\n", "\n")
