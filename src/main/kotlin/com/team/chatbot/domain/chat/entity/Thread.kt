@@ -11,6 +11,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
+import jakarta.persistence.OrderBy
 import jakarta.persistence.Table
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -23,6 +24,7 @@ class Thread(
     val user: User,
 
     @OneToMany(mappedBy = "thread", cascade = [CascadeType.ALL], orphanRemoval = true)
+    @OrderBy("createdAt ASC")
     val chats: MutableList<Chat> = mutableListOf(),
 
     @Column(nullable = false, updatable = false)

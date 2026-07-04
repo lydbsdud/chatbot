@@ -34,7 +34,8 @@ class ChatController(private val chatService: ChatService) {
         @RequestBody request: ChatCreateRequest
     ): ChatResponse {
         val auth = AuthContext.from(authentication)
-        return chatService.createChat(auth.userId, request)
+        val chat = chatService.createChat(auth.userId, request)
+        return ChatResponse.from(chat)
     }
 
     @PostMapping("/stream", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
@@ -53,7 +54,8 @@ class ChatController(private val chatService: ChatService) {
         pageable: Pageable
     ): Page<ThreadResponse> {
         val auth = AuthContext.from(authentication)
-        return chatService.getChats(auth, pageable)
+        val threads = chatService.getChats(auth, pageable)
+        return threads.map { ThreadResponse.from(it, it.chats) }
     }
 
     @DeleteMapping("/threads/{threadId}")

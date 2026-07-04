@@ -7,9 +7,9 @@ import com.team.chatbot.common.exception.ApiException
 import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.AuthContext
 import com.team.chatbot.domain.chat.dto.ChatCreateRequest
-import com.team.chatbot.domain.chat.dto.ChatResponse
-import com.team.chatbot.domain.chat.dto.ThreadResponse
 import com.team.chatbot.domain.chat.entity.Chat
+import com.team.chatbot.domain.chat.entity.Thread
+import com.team.chatbot.domain.chat.port.ChatReader
 import com.team.chatbot.domain.chat.repository.ChatRepository
 import com.team.chatbot.domain.chat.repository.ThreadRepository
 import com.team.chatbot.domain.user.repository.UserRepository
@@ -28,10 +28,10 @@ class ChatService(
     private val userRepository: UserRepository,
     private val threadService: ThreadService,
     private val aiChatClient: AiChatClient
-) {
+) : ChatReader {
 
     @Transactional
-    fun createChat(userId: UUID, request: ChatCreateRequest): ChatResponse {
+    fun createChat(userId: UUID, request: ChatCreateRequest): Chat {
         val user = userRepository.findById(userId)
             .orElseThrow { ApiException(ErrorCode.USER_NOT_FOUND) }
 
@@ -45,7 +45,7 @@ class ChatService(
             isStreaming = request.isStreaming
         )
 
-        val chat = chatRepository.save(
+        return chatRepository.save(
             Chat(
                 thread = thread,
                 question = request.question,
@@ -53,8 +53,6 @@ class ChatService(
                 model = aiResponse.model
             )
         )
-
-        return ChatResponse.from(chat)
     }
 
     fun createChatStream(userId: UUID, request: ChatCreateRequest): Flux<String> {
@@ -85,18 +83,17 @@ class ChatService(
             }
     }
 
-    fun getChats(auth: AuthContext, pageable: Pageable): Page<ThreadResponse> {
-        val threads = if (auth.isAdmin) {
-            threadRepository.findAll(pageable)
+    fun getChats(auth: AuthContext, pageable: Pageable): Page<Thread> {
+        return if (auth.isAdmin) {
+            threadRepository.findAllWithChatsBy(pageable)
         } else {
-            threadRepository.findByUserId(auth.userId, pageable)
+            threadRepository.findWithChatsByUserId(auth.userId, pageable)
         }
+    }
 
-        return threads.map { thread ->
-            val tid = thread.id!!
-            val chats = chatRepository.findByThreadIdOrderByCreatedAtAsc(tid)
-            ThreadResponse.from(thread, chats)
-        }
+    override fun findChatById(chatId: UUID): Chat {
+        return chatRepository.findById(chatId)
+            .orElseThrow { ApiException(ErrorCode.CHAT_NOT_FOUND) }
     }
 
     @Transactional

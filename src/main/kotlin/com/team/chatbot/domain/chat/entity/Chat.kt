@@ -34,4 +34,7 @@ class Chat(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null
-)
+) {
+    fun isOlderThan(minutes: Long): Boolean =
+        createdAt.isBefore(OffsetDateTime.now().minusMinutes(minutes))
+}

@@ -33,7 +33,8 @@ class FeedbackController(private val feedbackService: FeedbackService) {
         @RequestBody request: FeedbackCreateRequest
     ): FeedbackResponse {
         val auth = AuthContext.from(authentication)
-        return feedbackService.createFeedback(auth, request)
+        val feedback = feedbackService.createFeedback(auth, request)
+        return FeedbackResponse.from(feedback)
     }
 
     @GetMapping
@@ -44,7 +45,8 @@ class FeedbackController(private val feedbackService: FeedbackService) {
         pageable: Pageable
     ): Page<FeedbackResponse> {
         val auth = AuthContext.from(authentication)
-        return feedbackService.getFeedbacks(auth, isPositive, pageable)
+        val feedbacks = feedbackService.getFeedbacks(auth, isPositive, pageable)
+        return feedbacks.map { FeedbackResponse.from(it) }
     }
 
     @PatchMapping("/{feedbackId}/status")
@@ -54,6 +56,7 @@ class FeedbackController(private val feedbackService: FeedbackService) {
         @RequestBody request: FeedbackStatusUpdateRequest
     ): FeedbackResponse {
         val auth = AuthContext.from(authentication)
-        return feedbackService.updateStatus(auth, feedbackId, request.status)
+        val feedback = feedbackService.updateStatus(auth, feedbackId, request.status)
+        return FeedbackResponse.from(feedback)
     }
 }

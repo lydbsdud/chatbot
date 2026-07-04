@@ -9,7 +9,6 @@ import com.team.chatbot.domain.chat.repository.ThreadRepository
 import com.team.chatbot.domain.user.entity.User
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.OffsetDateTime
 import java.util.UUID
 
 @Service
@@ -27,10 +26,7 @@ class ThreadService(
     fun resolveThread(userId: UUID, user: User): Thread {
         val latestChat = chatRepository.findLatestByUserId(userId)
 
-        if (latestChat == null || latestChat.createdAt.isBefore(
-                OffsetDateTime.now().minusMinutes(THREAD_TIMEOUT_MINUTES)
-            )
-        ) {
+        if (latestChat == null || latestChat.isOlderThan(THREAD_TIMEOUT_MINUTES)) {
             return threadRepository.save(Thread(user = user))
         }
 
