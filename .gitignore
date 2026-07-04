@@ -1,0 +1,51 @@
+### macOS ###
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### Gradle ###
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### Kotlin ###
+.kotlin/
+
+### Spring Boot ###
+HELP.md
+*.log
+
+### Environment / Secrets ###
+.env
+.env.local
+.env.*.local
+application-local.yml
+application-local.yaml
+application-secret.yml
+application-secret.yaml
+*.pem
+
+### VS Code (혹시 병행 사용 시) ###
+.vscode/
+
+### Test / Coverage ###
+/test-results/
+/coverage/
+
+### DB (로컬 h2 파일 등) ###
+*.db
+*.mv.db
+*.trace.db
