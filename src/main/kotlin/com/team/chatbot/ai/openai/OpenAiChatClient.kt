@@ -1,6 +1,8 @@
 package com.team.chatbot.ai.openai
 
 import com.team.chatbot.ai.*
+import com.team.chatbot.common.exception.ApiException
+import com.team.chatbot.common.exception.ErrorCode
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Profile
 import org.springframework.http.MediaType
@@ -37,7 +39,7 @@ class OpenAiChatClient(
             .body(body)
             .retrieve()
             .body(OpenAiChatResponse::class.java)
-            ?: throw com.team.chatbot.common.exception.ApiException(com.team.chatbot.common.exception.ErrorCode.AI_EMPTY_RESPONSE)
+            ?: throw ApiException(ErrorCode.AI_EMPTY_RESPONSE)
 
         return AiResponse(
             content = response.choices.first().message.content,
