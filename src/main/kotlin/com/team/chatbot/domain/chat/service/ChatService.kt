@@ -1,6 +1,8 @@
 package com.team.chatbot.domain.chat.service
 
-import com.team.chatbot.ai.*
+import com.team.chatbot.ai.AiChatClient
+import com.team.chatbot.ai.AiMessage
+import com.team.chatbot.ai.AiRole
 import com.team.chatbot.common.exception.ApiException
 import com.team.chatbot.common.exception.ErrorCode
 import com.team.chatbot.config.AuthContext

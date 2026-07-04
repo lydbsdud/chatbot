@@ -7,8 +7,12 @@ import com.team.chatbot.domain.chat.repository.ChatRepository
 import com.team.chatbot.domain.chat.repository.ThreadRepository
 import com.team.chatbot.domain.user.entity.User
 import com.team.chatbot.domain.user.repository.UserRepository
-import org.junit.jupiter.api.*
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.MediaType

@@ -1,6 +1,9 @@
 package com.team.chatbot.ai.openai
 
-import com.team.chatbot.ai.*
+import com.team.chatbot.ai.AiChatClient
+import com.team.chatbot.ai.AiMessage
+import com.team.chatbot.ai.AiResponse
+import com.team.chatbot.ai.TokenUsage
 import com.team.chatbot.common.exception.ApiException
 import com.team.chatbot.common.exception.ErrorCode
 import org.springframework.boot.context.properties.EnableConfigurationProperties
